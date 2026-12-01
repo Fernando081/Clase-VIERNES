@@ -1,0 +1,98 @@
+{
+  "modelo": "qwen2.5-coder:7b",
+  "temperatura": 0.2,
+  "num_ctx": 4096,
+  "num_predict": 300,
+  "semilla_base": 100,
+  "iteraciones": 10,
+  "rag": {
+    "metodo": "BM25 (k1=1.2, b=0.75) sobre fragmentos",
+    "fragmento": "una vista por fragmento (columnas + regla de negocio + palabras clave)",
+    "recuperados": 3,
+    "embeddings": "no aplica"
+  },
+  "harness": {
+    "nombre": "Harness propio en Node.js",
+    "herramientas": [
+      "buscar_contexto (BM25)",
+      "ejecutar_sql (PostgreSQL sólo lectura)",
+      "describir_vista (columnas reales)"
+    ],
+    "intentos_max": 3
+  },
+  "ejemplos_fewshot": [
+    {
+      "p": "Dame los 3 clientes con mayor límite de crédito, con sus días de crédito.",
+      "sql": "SELECT cliente, dias_credito, limite_credito FROM asistente_datos.clientes ORDER BY limite_credito DESC NULLS LAST LIMIT 3"
+    },
+    {
+      "p": "Dame, para 2026, cuántas compras y el total comprado a cada proveedor, del mayor al menor.",
+      "sql": "SELECT proveedor, COUNT(*) AS compras, SUM(total) AS total_comprado FROM asistente_datos.compras WHERE anio = 2026 GROUP BY proveedor ORDER BY total_comprado DESC"
+    },
+    {
+      "p": "Dame el número de cotizaciones y su importe sin IVA de cada mes de 2026.",
+      "sql": "SELECT mes, COUNT(*) AS cotizaciones, SUM(importe_sin_iva) AS importe_sin_iva FROM asistente_datos.cotizaciones WHERE anio = 2026 GROUP BY mes ORDER BY mes"
+    }
+  ],
+  "consultas_referencia": [
+    {
+      "id": "N1",
+      "peticion": "Dame el número de facturas, el ingreso neto sin IVA y la utilidad bruta de cada mes de 2026.",
+      "sql": "SELECT mes,\n       COUNT(*)::int            AS facturas,\n       SUM(ingreso_neto)        AS ingreso_neto,\n       SUM(utilidad_bruta)      AS utilidad_bruta\n  FROM asistente_datos.ventas\n WHERE anio = 2026\n GROUP BY mes\n ORDER BY mes",
+      "columnas_clave": [
+        "mes",
+        "facturas",
+        "ingreso_neto",
+        "utilidad_bruta"
+      ],
+      "ordenado": false
+    },
+    {
+      "id": "N2",
+      "peticion": "Dame los 5 productos con mayor ingreso neto en 2026, con sus unidades vendidas y su utilidad bruta.",
+      "sql": "SELECT codigo,\n       producto,\n       SUM(unidades)       AS unidades,\n       SUM(ingreso_neto)   AS ingreso_neto,\n       SUM(utilidad_bruta) AS utilidad_bruta\n  FROM asistente_datos.ventas_detalle\n WHERE anio = 2026\n GROUP BY id_producto, codigo, producto\n ORDER BY ingreso_neto DESC, id_producto\n LIMIT 5",
+      "columnas_clave": [
+        "producto",
+        "unidades",
+        "ingreso_neto",
+        "utilidad_bruta"
+      ],
+      "ordenado": true
+    },
+    {
+      "id": "N3",
+      "peticion": "Dame los clientes que tienen facturas vencidas, con su saldo vencido total, cuántas facturas vencidas tienen y los días de mora de la más antigua.",
+      "sql": "SELECT cliente,\n       COUNT(*)::int        AS facturas_vencidas,\n       SUM(saldo_pendiente) AS saldo_vencido,\n       MAX(dias_mora)       AS dias_mora_maximos\n  FROM asistente_datos.cartera\n WHERE dias_mora > 0\n GROUP BY id_cliente, cliente\n ORDER BY saldo_vencido DESC, id_cliente",
+      "columnas_clave": [
+        "cliente",
+        "facturas_vencidas",
+        "saldo_vencido",
+        "dias_mora_maximos"
+      ],
+      "ordenado": false
+    },
+    {
+      "id": "N4",
+      "peticion": "Dame cada producto con su existencia, su cantidad disponible y el valor de su inventario, del de mayor valor al de menor.",
+      "sql": "SELECT codigo,\n       producto,\n       existencia,\n       disponible,\n       valor_inventario\n  FROM asistente_datos.productos\n ORDER BY valor_inventario DESC NULLS LAST, id_producto",
+      "columnas_clave": [
+        "producto",
+        "existencia",
+        "disponible",
+        "valor_inventario"
+      ],
+      "ordenado": true
+    },
+    {
+      "id": "N5",
+      "peticion": "Dame, para 2026, cuántos pagos de clientes se recibieron y el monto total por cada forma de pago.",
+      "sql": "SELECT forma_pago,\n       COUNT(*)::int AS pagos,\n       SUM(monto)    AS monto\n  FROM asistente_datos.pagos\n WHERE anio = 2026\n GROUP BY forma_pago\n ORDER BY monto DESC, forma_pago",
+      "columnas_clave": [
+        "forma_pago",
+        "pagos",
+        "monto"
+      ],
+      "ordenado": false
+    }
+  ]
+}

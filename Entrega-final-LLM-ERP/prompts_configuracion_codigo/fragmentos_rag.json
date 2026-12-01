@@ -1,0 +1,42 @@
+[
+  {
+    "vista": "caja_turnos",
+    "texto": "asistente_datos.caja_turnos(id_turno integer, apertura timestamp with time zone, cierre timestamp with time zone, estado character varying, contado_apertura numeric, esperado_cierre numeric, contado_cierre numeric, diferencia numeric, notas_apertura character varying, notas_cierre character varying)\n\nTemas: caja turnos apertura cierre diferencia efectivo"
+  },
+  {
+    "vista": "cartera",
+    "texto": "asistente_datos.cartera(id_factura integer, serie character varying, folio integer, fecha date, id_cliente integer, cliente character varying, saldo_pendiente numeric, dias_credito integer, vencimiento date, dias_mora integer)\n- cartera: una fila por factura con saldo_pendiente > 0. dias_mora > 0 significa que ya venció.\nTemas: saldo vencido mora vencimiento cobranza clientes facturas pendientes deuda"
+  },
+  {
+    "vista": "clientes",
+    "texto": "asistente_datos.clientes(id_cliente integer, cliente character varying, rfc character varying, ciudad character varying, colonia character varying, codigo_postal character varying, correo character varying, saldo_a_favor numeric, dias_credito integer, limite_credito numeric, bloqueado boolean, saldo_pendiente numeric)\n\nTemas: clientes crédito límite rfc ciudad"
+  },
+  {
+    "vista": "compras",
+    "texto": "asistente_datos.compras(origen text, id_documento integer, folio character varying, id_proveedor integer, proveedor character varying, fecha date, anio integer, mes integer, total numeric, saldo_pendiente numeric, estatus character varying, moneda text)\n\nTemas: compras proveedores total comprado"
+  },
+  {
+    "vista": "cotizaciones",
+    "texto": "asistente_datos.cotizaciones(id_cotizacion integer, folio integer, fecha date, anio integer, mes integer, vencimiento date, id_cliente integer, cliente character varying, estatus character varying, importe_sin_iva numeric, total_con_iva numeric, facturada boolean)\n\nTemas: cotizaciones importe facturada"
+  },
+  {
+    "vista": "movimientos_inventario",
+    "texto": "asistente_datos.movimientos_inventario(id_kardex integer, fecha date, id_producto integer, codigo character varying, producto character varying, tipo_movimiento text, cantidad numeric, stock_anterior numeric, stock_resultante numeric, precio_unitario numeric, referencia character varying)\n\nTemas: kardex movimientos entradas salidas inventario"
+  },
+  {
+    "vista": "pagos",
+    "texto": "asistente_datos.pagos(id_pago integer, id_factura integer, folio integer, id_cliente integer, cliente character varying, fecha date, anio integer, mes integer, monto numeric, forma_pago character varying, referencia character varying)\n- pagos: un pago de cliente por fila, con forma_pago, monto, anio y mes.\nTemas: pagos cobros forma de pago monto recibidos clientes"
+  },
+  {
+    "vista": "productos",
+    "texto": "asistente_datos.productos(id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, ubicacion character varying, precio_sin_iva numeric, tasa_iva numeric, existencia numeric, reservada numeric, disponible numeric, costo_reposicion numeric, costo_medio numeric, valor_inventario numeric)\n- productos: existencia física, disponible (existencia menos reservas) y valor_inventario (existencia x costo medio) del almacén principal.\nTemas: existencia disponible inventario valor almacén costo precio producto"
+  },
+  {
+    "vista": "ventas",
+    "texto": "asistente_datos.ventas(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, vendedor character varying, estatus text, total_con_iva numeric, saldo_pendiente numeric, ingreso_neto numeric, utilidad_bruta numeric)\n- ventas: una fila por factura de ingreso vigente. ingreso_neto es sin IVA y ya descuenta devoluciones; utilidad_bruta = ingreso_neto - costo. anio y mes son de la fecha de la factura.\nTemas: facturas ventas ingreso neto utilidad bruta mes año vendedor total"
+  },
+  {
+    "vista": "ventas_detalle",
+    "texto": "asistente_datos.ventas_detalle(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, unidades numeric, ingreso_neto numeric, costo_neto numeric, utilidad_bruta numeric)\n- ventas_detalle: una fila por producto de cada factura, con unidades, ingreso_neto y utilidad_bruta netos.\nTemas: productos vendidos unidades ingreso utilidad por producto partidas"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "necesidad": "N4",
+  "etapa": "rag",
+  "iteracion": 7,
+  "semilla": 107,
+  "pasos": [
+    {
+      "herramienta": "buscar_contexto",
+      "recuperados": [
+        {
+          "vista": "productos",
+          "puntaje": 18.675
+        },
+        {
+          "vista": "ventas_detalle",
+          "puntaje": 7.87
+        },
+        {
+          "vista": "movimientos_inventario",
+          "puntaje": 7.368
+        }
+      ]
+    },
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 20226,
+      "salida": "{\"sql\": \"SELECT producto, existencia, disponible, valor_inventario FROM asistente_datos.productos ORDER BY valor_inventario DESC\", \"explicacion\": \"Esta consulta ordena los productos por su valor de inventario en orden descendente, mostrando el producto, su existencia, su cantidad disponible y su valor de inventario.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT producto, existencia, disponible, valor_inventario FROM asistente_datos.productos ORDER BY valor_inventario DESC",
+      "resultado": "7 filas"
+    }
+  ],
+  "comparacion": {
+    "coincide": false,
+    "motivo": "Mismos valores, pero en otro orden que la referencia (por producto)."
+  }
+}

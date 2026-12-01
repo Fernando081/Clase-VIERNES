@@ -1,0 +1,23 @@
+{
+  "necesidad": "N1",
+  "etapa": "fewshot",
+  "iteracion": 3,
+  "semilla": 103,
+  "pasos": [
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 30804,
+      "salida": "{\"sql\": \"SELECT mes, COUNT(*) AS facturas, SUM(ingreso_neto) AS ingreso_neto, SUM(utilidad_bruta) AS utilidad_bruta FROM asistente_datos.ventas WHERE anio = 2026 GROUP BY mes ORDER BY mes\", \"explicacion\": \"Esta consulta agrupa las facturas de ventas de 2026 por mes, contando el número de facturas, sumando el ingreso neto y la utilidad bruta.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT mes, COUNT(*) AS facturas, SUM(ingreso_neto) AS ingreso_neto, SUM(utilidad_bruta) AS utilidad_bruta FROM asistente_datos.ventas WHERE anio = 2026 GROUP BY mes ORDER BY mes",
+      "resultado": "6 filas"
+    }
+  ],
+  "comparacion": {
+    "coincide": true,
+    "motivo": "Mismas filas y mismos valores en todos los datos pedidos (la petición no pide orden)."
+  }
+}

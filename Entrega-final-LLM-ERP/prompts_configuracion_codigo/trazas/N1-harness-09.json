@@ -1,0 +1,40 @@
+{
+  "necesidad": "N1",
+  "etapa": "harness",
+  "iteracion": 9,
+  "semilla": 109,
+  "pasos": [
+    {
+      "herramienta": "buscar_contexto",
+      "recuperados": [
+        {
+          "vista": "ventas",
+          "puntaje": 21.909
+        },
+        {
+          "vista": "ventas_detalle",
+          "puntaje": 14.451
+        },
+        {
+          "vista": "pagos",
+          "puntaje": 4.331
+        }
+      ]
+    },
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 35626,
+      "salida": "{\"sql\": \"SELECT mes, COUNT(*) AS numero_facturas, SUM(ingreso_neto) AS ingreso_neto, SUM(utilidad_bruta) AS utilidad_bruta FROM asistente_datos.ventas WHERE anio = 2026 GROUP BY mes ORDER BY mes\", \"explicacion\": \"Esta consulta agrupa las facturas por mes de 2026 y calcula el número de facturas, el ingreso neto total y la utilidad bruta total para cada mes.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT mes, COUNT(*) AS numero_facturas, SUM(ingreso_neto) AS ingreso_neto, SUM(utilidad_bruta) AS utilidad_bruta FROM asistente_datos.ventas WHERE anio = 2026 GROUP BY mes ORDER BY mes",
+      "resultado": "6 filas"
+    }
+  ],
+  "comparacion": {
+    "coincide": true,
+    "motivo": "Mismas filas y mismos valores en todos los datos pedidos (la petición no pide orden)."
+  }
+}

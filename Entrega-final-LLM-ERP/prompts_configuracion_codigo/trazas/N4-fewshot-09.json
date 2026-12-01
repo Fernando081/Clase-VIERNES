@@ -1,0 +1,23 @@
+{
+  "necesidad": "N4",
+  "etapa": "fewshot",
+  "iteracion": 9,
+  "semilla": 109,
+  "pasos": [
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 23808,
+      "salida": "{\"sql\": \"SELECT producto, existencia, disponible, valor_inventario FROM asistente_datos.productos ORDER BY valor_inventario DESC\", \"explicacion\": \"Esta consulta muestra cada producto junto con su existencia física, la cantidad disponible (existencia menos reservas) y el valor de su inventario (existencia x costo medio), ordenados por valor de inventario en orden descendente.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT producto, existencia, disponible, valor_inventario FROM asistente_datos.productos ORDER BY valor_inventario DESC",
+      "resultado": "7 filas"
+    }
+  ],
+  "comparacion": {
+    "coincide": false,
+    "motivo": "Mismos valores, pero en otro orden que la referencia (por producto)."
+  }
+}

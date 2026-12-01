@@ -1,0 +1,40 @@
+{
+  "necesidad": "N3",
+  "etapa": "rag",
+  "iteracion": 9,
+  "semilla": 109,
+  "pasos": [
+    {
+      "herramienta": "buscar_contexto",
+      "recuperados": [
+        {
+          "vista": "cartera",
+          "puntaje": 17.216
+        },
+        {
+          "vista": "ventas",
+          "puntaje": 11.046
+        },
+        {
+          "vista": "pagos",
+          "puntaje": 5.681
+        }
+      ]
+    },
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 41012,
+      "salida": "{\"sql\": \"SELECT c.cliente, SUM(v.saldo_pendiente) AS saldo_vencido_total, COUNT(v.id_factura) AS facturas_vencidas, MIN(v.dias_mora) AS dias_mora_antiguo FROM asistente_datos.cartera v JOIN asistente_datos.clientes c ON v.id_cliente = c.id_cliente WHERE v.dias_mora > 0 GROUP BY c.cliente\", \"explicacion\": \"Esta consulta agrupa las facturas vencidas por cliente, calcula el saldo vencido total, cuenta el número de facturas vencidas y encuentra los días de mora de la factura más antigua para cada cliente.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT c.cliente, SUM(v.saldo_pendiente) AS saldo_vencido_total, COUNT(v.id_factura) AS facturas_vencidas, MIN(v.dias_mora) AS dias_mora_antiguo FROM asistente_datos.cartera v JOIN asistente_datos.clientes c ON v.id_cliente = c.id_cliente WHERE v.dias_mora > 0 GROUP BY c.cliente",
+      "resultado": "4 filas"
+    }
+  ],
+  "comparacion": {
+    "coincide": false,
+    "motivo": "Falta o difiere en el LLM: dias_mora_maximos."
+  }
+}

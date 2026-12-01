@@ -1,0 +1,23 @@
+{
+  "necesidad": "N4",
+  "etapa": "fewshot",
+  "iteracion": 7,
+  "semilla": 107,
+  "pasos": [
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 16519,
+      "salida": "{\"sql\": \"SELECT producto, existencia, disponible, valor_inventario FROM asistente_datos.productos ORDER BY valor_inventario DESC\", \"explicacion\": \"Esta consulta ordena los productos por su valor de inventario, mostrando el producto con mayor valor primero.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT producto, existencia, disponible, valor_inventario FROM asistente_datos.productos ORDER BY valor_inventario DESC",
+      "resultado": "7 filas"
+    }
+  ],
+  "comparacion": {
+    "coincide": false,
+    "motivo": "Mismos valores, pero en otro orden que la referencia (por producto)."
+  }
+}

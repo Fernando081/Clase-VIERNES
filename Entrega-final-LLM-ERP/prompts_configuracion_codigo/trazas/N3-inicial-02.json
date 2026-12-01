@@ -1,0 +1,23 @@
+{
+  "necesidad": "N3",
+  "etapa": "inicial",
+  "iteracion": 2,
+  "semilla": 102,
+  "pasos": [
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 55778,
+      "salida": "{\n  \"sql\": \"WITH vencidas AS (SELECT id_cliente, SUM(saldo_pendiente) AS saldo_vencido, COUNT(*) AS num_facturas_vencidas, MIN(dias_mora) AS dias_mora_antiguo FROM asistente_datos.cartera WHERE dias_mora > 0 GROUP BY id_cliente) SELECT id_cliente, cliente, saldo_vencido, num_facturas_vencidas, dias_mora_antiguo FROM vencidas JOIN asistente_datos.clientes ON vencidas.id_cliente = asistente_datos.clientes.id_cliente;\",\n  \"explicacion\": \"Esta consulta primero identifica las facturas vencidas y calcula el saldo vencido total, el número de facturas vencidas y los días de mora de la más antigua para cada cliente. Luego, une esta información con los datos de los clientes para obtener el nombre del cliente.\"\n}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "WITH vencidas AS (SELECT id_cliente, SUM(saldo_pendiente) AS saldo_vencido, COUNT(*) AS num_facturas_vencidas, MIN(dias_mora) AS dias_mora_antiguo FROM asistente_datos.cartera WHERE dias_mora > 0 GROUP BY id_cliente) SELECT id_cliente, cliente, saldo_vencido, num_facturas_vencidas, dias_mora_antiguo FROM vencidas JOIN asistente_datos.clientes ON vencidas.id_cliente = asistente_datos.clientes.id_cliente",
+      "resultado": "PostgreSQL: la referencia a la columna «id_cliente» es ambigua"
+    }
+  ],
+  "comparacion": {
+    "coincide": false,
+    "motivo": "PostgreSQL: la referencia a la columna «id_cliente» es ambigua"
+  }
+}

@@ -1,0 +1,165 @@
+ETAPA: harness
+Ajuste respecto a la etapa anterior: RAG dentro del harness: ejecuta el SQL y, si falla, devuelve el error y las columnas reales (hasta 3 intentos)
+
+==================== N1 ====================
+[Recuperados BM25: ventas (21.909), ventas_detalle (14.451), pagos (4.331)]
+--- system ---
+Eres un analista de datos de una refaccionaria. Escribes consultas PostgreSQL de sólo lectura.
+Contexto recuperado (las tablas más relevantes para la petición):
+asistente_datos.ventas(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, vendedor character varying, estatus text, total_con_iva numeric, saldo_pendiente numeric, ingreso_neto numeric, utilidad_bruta numeric)
+- ventas: una fila por factura de ingreso vigente. ingreso_neto es sin IVA y ya descuenta devoluciones; utilidad_bruta = ingreso_neto - costo. anio y mes son de la fecha de la factura.
+Temas: facturas ventas ingreso neto utilidad bruta mes año vendedor total
+
+asistente_datos.ventas_detalle(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, unidades numeric, ingreso_neto numeric, costo_neto numeric, utilidad_bruta numeric)
+- ventas_detalle: una fila por producto de cada factura, con unidades, ingreso_neto y utilidad_bruta netos.
+Temas: productos vendidos unidades ingreso utilidad por producto partidas
+
+asistente_datos.pagos(id_pago integer, id_factura integer, folio integer, id_cliente integer, cliente character varying, fecha date, anio integer, mes integer, monto numeric, forma_pago character varying, referencia character varying)
+- pagos: un pago de cliente por fila, con forma_pago, monto, anio y mes.
+Temas: pagos cobros forma de pago monto recibidos clientes
+
+Ejemplos resueltos (otras preguntas):
+Petición: Dame los 3 clientes con mayor límite de crédito, con sus días de crédito.
+{"sql": "SELECT cliente, dias_credito, limite_credito FROM asistente_datos.clientes ORDER BY limite_credito DESC NULLS LAST LIMIT 3", "explicacion": "..."}
+Petición: Dame, para 2026, cuántas compras y el total comprado a cada proveedor, del mayor al menor.
+{"sql": "SELECT proveedor, COUNT(*) AS compras, SUM(total) AS total_comprado FROM asistente_datos.compras WHERE anio = 2026 GROUP BY proveedor ORDER BY total_comprado DESC", "explicacion": "..."}
+Petición: Dame el número de cotizaciones y su importe sin IVA de cada mes de 2026.
+{"sql": "SELECT mes, COUNT(*) AS cotizaciones, SUM(importe_sin_iva) AS importe_sin_iva FROM asistente_datos.cotizaciones WHERE anio = 2026 GROUP BY mes ORDER BY mes", "explicacion": "..."}
+
+Reglas:
+- Una sola sentencia SELECT (puede empezar con WITH), con el prefijo asistente_datos. en cada tabla.
+- Usa nombres de columna claros en español con AS.
+Responde sólo con JSON: {"sql": "<consulta>", "explicacion": "<una frase>"}
+--- user ---
+Dame el número de facturas, el ingreso neto sin IVA y la utilidad bruta de cada mes de 2026.
+
+==================== N2 ====================
+[Recuperados BM25: ventas_detalle (15.884), ventas (11.545), productos (3.55)]
+--- system ---
+Eres un analista de datos de una refaccionaria. Escribes consultas PostgreSQL de sólo lectura.
+Contexto recuperado (las tablas más relevantes para la petición):
+asistente_datos.ventas_detalle(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, unidades numeric, ingreso_neto numeric, costo_neto numeric, utilidad_bruta numeric)
+- ventas_detalle: una fila por producto de cada factura, con unidades, ingreso_neto y utilidad_bruta netos.
+Temas: productos vendidos unidades ingreso utilidad por producto partidas
+
+asistente_datos.ventas(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, vendedor character varying, estatus text, total_con_iva numeric, saldo_pendiente numeric, ingreso_neto numeric, utilidad_bruta numeric)
+- ventas: una fila por factura de ingreso vigente. ingreso_neto es sin IVA y ya descuenta devoluciones; utilidad_bruta = ingreso_neto - costo. anio y mes son de la fecha de la factura.
+Temas: facturas ventas ingreso neto utilidad bruta mes año vendedor total
+
+asistente_datos.productos(id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, ubicacion character varying, precio_sin_iva numeric, tasa_iva numeric, existencia numeric, reservada numeric, disponible numeric, costo_reposicion numeric, costo_medio numeric, valor_inventario numeric)
+- productos: existencia física, disponible (existencia menos reservas) y valor_inventario (existencia x costo medio) del almacén principal.
+Temas: existencia disponible inventario valor almacén costo precio producto
+
+Ejemplos resueltos (otras preguntas):
+Petición: Dame los 3 clientes con mayor límite de crédito, con sus días de crédito.
+{"sql": "SELECT cliente, dias_credito, limite_credito FROM asistente_datos.clientes ORDER BY limite_credito DESC NULLS LAST LIMIT 3", "explicacion": "..."}
+Petición: Dame, para 2026, cuántas compras y el total comprado a cada proveedor, del mayor al menor.
+{"sql": "SELECT proveedor, COUNT(*) AS compras, SUM(total) AS total_comprado FROM asistente_datos.compras WHERE anio = 2026 GROUP BY proveedor ORDER BY total_comprado DESC", "explicacion": "..."}
+Petición: Dame el número de cotizaciones y su importe sin IVA de cada mes de 2026.
+{"sql": "SELECT mes, COUNT(*) AS cotizaciones, SUM(importe_sin_iva) AS importe_sin_iva FROM asistente_datos.cotizaciones WHERE anio = 2026 GROUP BY mes ORDER BY mes", "explicacion": "..."}
+
+Reglas:
+- Una sola sentencia SELECT (puede empezar con WITH), con el prefijo asistente_datos. en cada tabla.
+- Usa nombres de columna claros en español con AS.
+Responde sólo con JSON: {"sql": "<consulta>", "explicacion": "<una frase>"}
+--- user ---
+Dame los 5 productos con mayor ingreso neto en 2026, con sus unidades vendidas y su utilidad bruta.
+
+==================== N3 ====================
+[Recuperados BM25: cartera (17.216), ventas (11.046), pagos (5.681)]
+--- system ---
+Eres un analista de datos de una refaccionaria. Escribes consultas PostgreSQL de sólo lectura.
+Contexto recuperado (las tablas más relevantes para la petición):
+asistente_datos.cartera(id_factura integer, serie character varying, folio integer, fecha date, id_cliente integer, cliente character varying, saldo_pendiente numeric, dias_credito integer, vencimiento date, dias_mora integer)
+- cartera: una fila por factura con saldo_pendiente > 0. dias_mora > 0 significa que ya venció.
+Temas: saldo vencido mora vencimiento cobranza clientes facturas pendientes deuda
+
+asistente_datos.ventas(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, vendedor character varying, estatus text, total_con_iva numeric, saldo_pendiente numeric, ingreso_neto numeric, utilidad_bruta numeric)
+- ventas: una fila por factura de ingreso vigente. ingreso_neto es sin IVA y ya descuenta devoluciones; utilidad_bruta = ingreso_neto - costo. anio y mes son de la fecha de la factura.
+Temas: facturas ventas ingreso neto utilidad bruta mes año vendedor total
+
+asistente_datos.pagos(id_pago integer, id_factura integer, folio integer, id_cliente integer, cliente character varying, fecha date, anio integer, mes integer, monto numeric, forma_pago character varying, referencia character varying)
+- pagos: un pago de cliente por fila, con forma_pago, monto, anio y mes.
+Temas: pagos cobros forma de pago monto recibidos clientes
+
+Ejemplos resueltos (otras preguntas):
+Petición: Dame los 3 clientes con mayor límite de crédito, con sus días de crédito.
+{"sql": "SELECT cliente, dias_credito, limite_credito FROM asistente_datos.clientes ORDER BY limite_credito DESC NULLS LAST LIMIT 3", "explicacion": "..."}
+Petición: Dame, para 2026, cuántas compras y el total comprado a cada proveedor, del mayor al menor.
+{"sql": "SELECT proveedor, COUNT(*) AS compras, SUM(total) AS total_comprado FROM asistente_datos.compras WHERE anio = 2026 GROUP BY proveedor ORDER BY total_comprado DESC", "explicacion": "..."}
+Petición: Dame el número de cotizaciones y su importe sin IVA de cada mes de 2026.
+{"sql": "SELECT mes, COUNT(*) AS cotizaciones, SUM(importe_sin_iva) AS importe_sin_iva FROM asistente_datos.cotizaciones WHERE anio = 2026 GROUP BY mes ORDER BY mes", "explicacion": "..."}
+
+Reglas:
+- Una sola sentencia SELECT (puede empezar con WITH), con el prefijo asistente_datos. en cada tabla.
+- Usa nombres de columna claros en español con AS.
+Responde sólo con JSON: {"sql": "<consulta>", "explicacion": "<una frase>"}
+--- user ---
+Dame los clientes que tienen facturas vencidas, con su saldo vencido total, cuántas facturas vencidas tienen y los días de mora de la más antigua.
+
+==================== N4 ====================
+[Recuperados BM25: productos (18.675), ventas_detalle (7.87), movimientos_inventario (7.368)]
+--- system ---
+Eres un analista de datos de una refaccionaria. Escribes consultas PostgreSQL de sólo lectura.
+Contexto recuperado (las tablas más relevantes para la petición):
+asistente_datos.productos(id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, ubicacion character varying, precio_sin_iva numeric, tasa_iva numeric, existencia numeric, reservada numeric, disponible numeric, costo_reposicion numeric, costo_medio numeric, valor_inventario numeric)
+- productos: existencia física, disponible (existencia menos reservas) y valor_inventario (existencia x costo medio) del almacén principal.
+Temas: existencia disponible inventario valor almacén costo precio producto
+
+asistente_datos.ventas_detalle(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, unidades numeric, ingreso_neto numeric, costo_neto numeric, utilidad_bruta numeric)
+- ventas_detalle: una fila por producto de cada factura, con unidades, ingreso_neto y utilidad_bruta netos.
+Temas: productos vendidos unidades ingreso utilidad por producto partidas
+
+asistente_datos.movimientos_inventario(id_kardex integer, fecha date, id_producto integer, codigo character varying, producto character varying, tipo_movimiento text, cantidad numeric, stock_anterior numeric, stock_resultante numeric, precio_unitario numeric, referencia character varying)
+
+Temas: kardex movimientos entradas salidas inventario
+
+Ejemplos resueltos (otras preguntas):
+Petición: Dame los 3 clientes con mayor límite de crédito, con sus días de crédito.
+{"sql": "SELECT cliente, dias_credito, limite_credito FROM asistente_datos.clientes ORDER BY limite_credito DESC NULLS LAST LIMIT 3", "explicacion": "..."}
+Petición: Dame, para 2026, cuántas compras y el total comprado a cada proveedor, del mayor al menor.
+{"sql": "SELECT proveedor, COUNT(*) AS compras, SUM(total) AS total_comprado FROM asistente_datos.compras WHERE anio = 2026 GROUP BY proveedor ORDER BY total_comprado DESC", "explicacion": "..."}
+Petición: Dame el número de cotizaciones y su importe sin IVA de cada mes de 2026.
+{"sql": "SELECT mes, COUNT(*) AS cotizaciones, SUM(importe_sin_iva) AS importe_sin_iva FROM asistente_datos.cotizaciones WHERE anio = 2026 GROUP BY mes ORDER BY mes", "explicacion": "..."}
+
+Reglas:
+- Una sola sentencia SELECT (puede empezar con WITH), con el prefijo asistente_datos. en cada tabla.
+- Usa nombres de columna claros en español con AS.
+Responde sólo con JSON: {"sql": "<consulta>", "explicacion": "<una frase>"}
+--- user ---
+Dame cada producto con su existencia, su cantidad disponible y el valor de su inventario, del de mayor valor al de menor.
+
+==================== N5 ====================
+[Recuperados BM25: pagos (20.357), ventas_detalle (6.371), ventas (5.997)]
+--- system ---
+Eres un analista de datos de una refaccionaria. Escribes consultas PostgreSQL de sólo lectura.
+Contexto recuperado (las tablas más relevantes para la petición):
+asistente_datos.pagos(id_pago integer, id_factura integer, folio integer, id_cliente integer, cliente character varying, fecha date, anio integer, mes integer, monto numeric, forma_pago character varying, referencia character varying)
+- pagos: un pago de cliente por fila, con forma_pago, monto, anio y mes.
+Temas: pagos cobros forma de pago monto recibidos clientes
+
+asistente_datos.ventas_detalle(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, id_producto integer, codigo character varying, producto character varying, marca character varying, categoria character varying, unidades numeric, ingreso_neto numeric, costo_neto numeric, utilidad_bruta numeric)
+- ventas_detalle: una fila por producto de cada factura, con unidades, ingreso_neto y utilidad_bruta netos.
+Temas: productos vendidos unidades ingreso utilidad por producto partidas
+
+asistente_datos.ventas(id_factura integer, serie character varying, folio integer, fecha date, anio integer, mes integer, id_cliente integer, cliente character varying, id_vendedor integer, vendedor character varying, estatus text, total_con_iva numeric, saldo_pendiente numeric, ingreso_neto numeric, utilidad_bruta numeric)
+- ventas: una fila por factura de ingreso vigente. ingreso_neto es sin IVA y ya descuenta devoluciones; utilidad_bruta = ingreso_neto - costo. anio y mes son de la fecha de la factura.
+Temas: facturas ventas ingreso neto utilidad bruta mes año vendedor total
+
+Ejemplos resueltos (otras preguntas):
+Petición: Dame los 3 clientes con mayor límite de crédito, con sus días de crédito.
+{"sql": "SELECT cliente, dias_credito, limite_credito FROM asistente_datos.clientes ORDER BY limite_credito DESC NULLS LAST LIMIT 3", "explicacion": "..."}
+Petición: Dame, para 2026, cuántas compras y el total comprado a cada proveedor, del mayor al menor.
+{"sql": "SELECT proveedor, COUNT(*) AS compras, SUM(total) AS total_comprado FROM asistente_datos.compras WHERE anio = 2026 GROUP BY proveedor ORDER BY total_comprado DESC", "explicacion": "..."}
+Petición: Dame el número de cotizaciones y su importe sin IVA de cada mes de 2026.
+{"sql": "SELECT mes, COUNT(*) AS cotizaciones, SUM(importe_sin_iva) AS importe_sin_iva FROM asistente_datos.cotizaciones WHERE anio = 2026 GROUP BY mes ORDER BY mes", "explicacion": "..."}
+
+Reglas:
+- Una sola sentencia SELECT (puede empezar con WITH), con el prefijo asistente_datos. en cada tabla.
+- Usa nombres de columna claros en español con AS.
+Responde sólo con JSON: {"sql": "<consulta>", "explicacion": "<una frase>"}
+--- user ---
+Dame, para 2026, cuántos pagos de clientes se recibieron y el monto total por cada forma de pago.
+
+
+Bucle del harness: el modelo propone SQL → herramienta ejecutar_sql (PostgreSQL, rol de sólo lectura, transacción READ ONLY, 10 s) → si hay error, herramienta describir_vista devuelve el error y las columnas reales → nuevo intento (máx. 3).

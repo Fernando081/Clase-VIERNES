@@ -1,0 +1,40 @@
+{
+  "necesidad": "N3",
+  "etapa": "rag",
+  "iteracion": 10,
+  "semilla": 110,
+  "pasos": [
+    {
+      "herramienta": "buscar_contexto",
+      "recuperados": [
+        {
+          "vista": "cartera",
+          "puntaje": 17.216
+        },
+        {
+          "vista": "ventas",
+          "puntaje": 11.046
+        },
+        {
+          "vista": "pagos",
+          "puntaje": 5.681
+        }
+      ]
+    },
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 40064,
+      "salida": "{\"sql\": \"SELECT c.cliente, SUM(v.saldo_pendiente) AS saldo_vencido_total, COUNT(v.id_factura) AS facturas_vencidas, MIN(v.dias_mora) AS dias_mora_antiguo FROM asistente_datos.cartera c JOIN asistente_datos.ventas v ON c.id_factura = v.id_factura WHERE v.dias_mora > 0 GROUP BY c.cliente\", \"explicacion\": \"Esta consulta agrupa las facturas vencidas por cliente, calcula el saldo vencido total, cuenta el número de facturas vencidas y determina los días de mora de la más antigua.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT c.cliente, SUM(v.saldo_pendiente) AS saldo_vencido_total, COUNT(v.id_factura) AS facturas_vencidas, MIN(v.dias_mora) AS dias_mora_antiguo FROM asistente_datos.cartera c JOIN asistente_datos.ventas v ON c.id_factura = v.id_factura WHERE v.dias_mora > 0 GROUP BY c.cliente",
+      "resultado": "PostgreSQL: no existe la columna v.dias_mora"
+    }
+  ],
+  "comparacion": {
+    "coincide": false,
+    "motivo": "PostgreSQL: no existe la columna v.dias_mora"
+  }
+}

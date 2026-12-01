@@ -1,0 +1,40 @@
+{
+  "necesidad": "N2",
+  "etapa": "rag",
+  "iteracion": 4,
+  "semilla": 104,
+  "pasos": [
+    {
+      "herramienta": "buscar_contexto",
+      "recuperados": [
+        {
+          "vista": "ventas_detalle",
+          "puntaje": 15.884
+        },
+        {
+          "vista": "ventas",
+          "puntaje": 11.545
+        },
+        {
+          "vista": "productos",
+          "puntaje": 3.55
+        }
+      ]
+    },
+    {
+      "paso": "modelo",
+      "intento": 1,
+      "ms": 50109,
+      "salida": "{\"sql\": \"SELECT p.producto, SUM(vd.unidades) AS unidades_vendidas, SUM(vd.ingreso_neto) AS ingreso_neto, SUM(vd.utilidad_bruta) AS utilidad_bruta FROM asistente_datos.ventas_detalle vd JOIN asistente_datos.productos p ON vd.id_producto = p.id_producto WHERE vd.anio = 2026 GROUP BY p.producto ORDER BY ingreso_neto DESC LIMIT 5\", \"explicacion\": \"Esta consulta agrupa los detalles de ventas por producto y filtra por el año 2026. Luego, calcula el total de unidades vendidas, ingreso neto y utilidad bruta para cada producto, ordenando el resultado por ingreso neto en orden descendente y limitando a los 5 productos con mayor ingreso.\"}"
+    },
+    {
+      "herramienta": "ejecutar_sql",
+      "sql": "SELECT p.producto, SUM(vd.unidades) AS unidades_vendidas, SUM(vd.ingreso_neto) AS ingreso_neto, SUM(vd.utilidad_bruta) AS utilidad_bruta FROM asistente_datos.ventas_detalle vd JOIN asistente_datos.productos p ON vd.id_producto = p.id_producto WHERE vd.anio = 2026 GROUP BY p.producto ORDER BY ingreso_neto DESC LIMIT 5",
+      "resultado": "5 filas"
+    }
+  ],
+  "comparacion": {
+    "coincide": true,
+    "motivo": "Mismas filas, mismos valores y mismo orden en todos los datos pedidos."
+  }
+}
